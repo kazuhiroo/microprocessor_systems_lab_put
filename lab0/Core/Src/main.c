@@ -47,7 +47,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+	_Bool LED_State = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -103,6 +103,7 @@ int main(void)
   while (1)
   {
 	  HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
+	  LED_State = HAL_GPIO_ReadPin(LD2_GPIO_Port, LD2_Pin);
 	  HAL_Delay(99);
 
     /* USER CODE END WHILE */
