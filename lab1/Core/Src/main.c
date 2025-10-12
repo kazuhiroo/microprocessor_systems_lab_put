@@ -127,8 +127,33 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  int i = 0;
   while (1)
   {
+	 i++;
+	 switch(i){
+		case 1:
+			HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 1);
+			HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 0);
+			HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 0);
+			break;
+		case 2:
+			HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 0);
+			HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 1);
+			HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 0);
+			break;
+		case 3:
+			HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 0);
+			HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 0);
+			HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 1);
+			break;
+		case 4:
+			i = 0;
+			break;
+		default:
+			break;
+	 }
+	 HAL_Delay(199);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -413,6 +438,9 @@ static void MX_GPIO_Init(void)
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI2_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(EXTI2_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
 /* USER CODE BEGIN MX_GPIO_Init_2 */
 /* USER CODE END MX_GPIO_Init_2 */
