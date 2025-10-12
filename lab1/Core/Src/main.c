@@ -131,28 +131,14 @@ int main(void)
   while (1)
   {
 	 i++;
-	 switch(i){
-		case 1:
-			HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 1);
-			HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 0);
-			HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 0);
-			break;
-		case 2:
-			HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 0);
-			HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 1);
-			HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 0);
-			break;
-		case 3:
-			HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 0);
-			HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 0);
-			HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 1);
-			break;
-		case 4:
-			i = 0;
-			break;
-		default:
-			break;
+	 HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
+	 HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
+	 HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
+
+	 if(i==3){
+		 i = 0;
 	 }
+
 	 HAL_Delay(199);
     /* USER CODE END WHILE */
 
