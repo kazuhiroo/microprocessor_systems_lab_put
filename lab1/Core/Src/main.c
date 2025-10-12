@@ -122,6 +122,20 @@ int main(void)
   MX_USART3_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
+  void task1(int *i){
+	  (*i)++;
+	  HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
+	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
+	  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
+
+	  if(*i==3){
+	  	*i = 0;
+	  }
+
+	 HAL_Delay(199);
+  }
+
+  void task2()
 
   /* USER CODE END 2 */
 
@@ -130,16 +144,7 @@ int main(void)
   int i = 0;
   while (1)
   {
-	 i++;
-	 HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
-	 HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
-	 HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
 
-	 if(i==3){
-		 i = 0;
-	 }
-
-	 HAL_Delay(199);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
