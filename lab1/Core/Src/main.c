@@ -85,6 +85,43 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+//  void task1(){
+//	  i++;
+//	  HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
+//	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
+//	  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
+//
+//	  if(*i==3){
+//	  	*i = 0;
+//	  }
+//
+//	 HAL_Delay(199);
+//  }
+//  	void task2(){
+//  		if(HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin) && !prev_state){
+//  				HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
+//  			 }
+//  			 prev_state = HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin);
+//  			 HAL_Delay(99);
+//  	}
+  _Bool prev_state = 0;
+  _Bool curr_state = 0;
+void HAL_GPIO_EXTI_Callback ( uint16_t GPIO_Pin ) {
+    if(GPIO_Pin == USER_Btn_Pin)
+    {
+        static uint32_t lastTick = 0;
+        uint32_t tick = HAL_GetTick();   // czas w ms od startu
+
+        if(tick - lastTick > 200) // debounce 50ms
+        {
+            HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
+            lastTick = tick;
+        }
+    }
+
+}
+
+
 
 /* USER CODE END 0 */
 
@@ -122,36 +159,25 @@ int main(void)
   MX_USART3_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
-//  void task1(int *i){
-//	  (*i)++;
-//	  HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
-//	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
-//	  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
-//
-//	  if(*i==3){
-//	  	*i = 0;
-//	  }
-//
-//	 HAL_Delay(199);
-//  }
-//  	void task2(){
-//  		if(HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin) && !prev_state){
-//  				HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
-//  			 }
-//  			 prev_state = HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin);
-//  			 HAL_Delay(99);
-//  	}
-
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-//  int i = 0;
-  _Bool prev_state = 0;
+  int i = 0;
+
   while (1)
   {
+	  i++;
+//	  	  HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
+	  	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
+	  	  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
 
+	  	  if(i==3){
+	  	  	i = 0;
+	  	  }
+
+	  	 HAL_Delay(199);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
