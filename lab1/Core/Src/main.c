@@ -134,7 +134,13 @@ int main(void)
 //
 //	 HAL_Delay(199);
 //  }
-
+//  	void task2(){
+//  		if(HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin) && !prev_state){
+//  				HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
+//  			 }
+//  			 prev_state = HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin);
+//  			 HAL_Delay(99);
+//  	}
 
 
   /* USER CODE END 2 */
@@ -145,11 +151,7 @@ int main(void)
   _Bool prev_state = 0;
   while (1)
   {
-	 if(HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin) && !prev_state){
-		HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
-	 }
-	 prev_state = HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin);
-	 HAL_Delay(99);
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
