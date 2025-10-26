@@ -1,0 +1,9 @@
+../Core/Src/main.c:66:6:HAL_UART_RxCpltCallback	2
+../Core/Src/main.c:74:9:SyntaxVerification	5
+../Core/Src/main.c:91:6:LEDHandling	5
+../Core/Src/main.c:113:5:main	3
+../Core/Src/main.c:169:6:SystemClock_Config	3
+../Core/Src/main.c:219:13:MX_I2C1_Init	4
+../Core/Src/main.c:267:13:MX_USART3_UART_Init	2
+../Core/Src/main.c:302:13:MX_GPIO_Init	1
+../Core/Src/main.c:406:6:Error_Handler	1
