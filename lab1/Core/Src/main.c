@@ -69,7 +69,9 @@ UART_HandleTypeDef huart3;
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
 
 /* USER CODE BEGIN PV */
-
+_Bool led1_state = 0;
+_Bool pull_up_state = 1;
+_Bool pull_down_state = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -85,43 +87,24 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-//  void task1(){
-//	  i++;
-//	  HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
-//	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
-//	  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
-//
-//	  if(*i==3){
-//	  	*i = 0;
-//	  }
-//
-//	 HAL_Delay(199);
-//  }
-//  	void task2(){
-//  		if(HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin) && !prev_state){
-//  				HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
-//  			 }
-//  			 prev_state = HAL_GPIO_ReadPin(GPIOC, USER_Btn_Pin);
-//  			 HAL_Delay(99);
-//  	}
-  _Bool prev_state = 0;
-  _Bool curr_state = 0;
+
+
 void HAL_GPIO_EXTI_Callback ( uint16_t GPIO_Pin ) {
-    if(GPIO_Pin == USER_Btn_Pin)
-    {
-        static uint32_t lastTick = 0;
-        uint32_t tick = HAL_GetTick();   // czas w ms od startu
-
-        if(tick - lastTick > 200) // debounce 50ms
-        {
-            HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
-            lastTick = tick;
-        }
+    if(GPIO_Pin == GPIO_PE2_Pin){
+        pull_up_state = 0;
+        printf("asdasd PU");
     }
-
+    if(GPIO_Pin == GPIO_PE3_Pin){
+    	pull_down_state = 1;
+    	printf("asdasd PD");
+    }
 }
 
-
+void pinControl(_Bool gpio_state){
+	if(led1_state != gpio_state){
+		HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
+	}
+}
 
 /* USER CODE END 0 */
 
@@ -164,20 +147,22 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  int i = 0;
+
 
   while (1)
   {
-	  i++;
-//	  	  HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, (i == 1));
-	  	  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, (i == 2));
-	  	  HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (i == 3));
+	  if(pull_down_state){
+		  pinControl(pull_down_state);
+		  pull_down_state = 0;
+	  }
+	  else if(!pull_up_state){
+		  pinControl(pull_up_state);
+		  pull_up_state = 1;
+	  }
 
-	  	  if(i==3){
-	  	  	i = 0;
-	  	  }
+	  led1_state = HAL_GPIO_ReadPin(LD1_GPIO_Port, LD1_Pin);
+	  HAL_Delay(49);
 
-	  	 HAL_Delay(199);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -427,11 +412,11 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(USB_PowerSwitchOn_GPIO_Port, USB_PowerSwitchOn_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin : CUSTOM_GPIO_Pin */
-  GPIO_InitStruct.Pin = CUSTOM_GPIO_Pin;
+  /*Configure GPIO pins : GPIO_PE2_Pin GPIO_PE3_Pin */
+  GPIO_InitStruct.Pin = GPIO_PE2_Pin|GPIO_PE3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(CUSTOM_GPIO_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
   /*Configure GPIO pin : USER_Btn_Pin */
   GPIO_InitStruct.Pin = USER_Btn_Pin;

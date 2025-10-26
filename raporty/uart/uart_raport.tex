@@ -1,0 +1,236 @@
+% Antoni Kątowski 
+\documentclass[a4paper,10pt,twoside,onecolumn]{article}
+\usepackage{polski}
+\usepackage[utf8]{inputenc}
+\usepackage[OT4]{fontenc}
+
+\usepackage{latexsym}
+\usepackage{graphicx}
+\usepackage{amsbsy,amssymb,amsmath} 
+\usepackage{fancyhdr} % naglowek i stopka
+%\usepackage{epic,eepic}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{overpic}
+\usepackage{here}
+\usepackage{ulem}
+\usepackage{array}
+\usepackage{multirow} 
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{colortbl} % kolorowe wiersze tabel
+\usepackage{enumitem}
+\usepackage{background}
+\usepackage{icomma}
+
+
+\usepackage{tikz}
+\usepackage{scalefnt}
+\usepackage[font=footnotesize]{caption}
+\usepackage[justification=centerlast]{caption}
+\usepackage{ifpdf}
+\graphicspath{{./img/}}
+
+\SetBgContents{}
+
+\usepackage[a4paper, left=2.0cm, right=2.5cm, top=3.0cm, bottom=2.5cm, headsep=0.75cm]{geometry} 
+\usepackage[ddmmyyyy,hhmmss]{datetime}
+\newtimeformat{dottime}{\twodigit{\THEHOUR}:\twodigit{\THEMINUTE}}
+\settimeformat{dottime}
+
+\usepackage[unicode,pdftex]{hyperref}
+\hypersetup{%
+  colorlinks = true,   % false: boxed links; true: colored lin
+  linkcolor  = red, % color of internal links (change box color with linkbordercolor)
+  urlcolor = black,  % color of external links
+  citecolor=red,        % color of links to bibliography
+  filecolor=magenta,      % color of file links
+}
+
+
+%\usepackage{listings, color}
+\usepackage{matlab-prettifier}
+
+%\linespread{1.3}
+%\linespread{1.0}
+\renewcommand{\labelitemi}{$\bullet$}
+
+\def\Szerkol{1.5}
+\def\OdlegloscItem{0.01}
+
+% --------------------------------------
+
+\pagestyle{myheadings}
+
+\lstdefinestyle{CStyle}{
+	language=C,
+	basicstyle=\ttfamily\small,      % czcionka monospace
+	keywordstyle=\color{blue}\bfseries,
+	commentstyle=\color{gray}\itshape,
+	stringstyle=\color{teal},
+	numbers=left,                    % numerowanie linii
+	numberstyle=\tiny\color{gray},
+	stepnumber=1,
+	numbersep=8pt,
+	tabsize=4,
+	showspaces=false,
+	showstringspaces=false,
+	breaklines=true,
+	frame=single,
+	captionpos=b,
+	belowskip=1em,
+	aboveskip=1em
+}
+
+% --------------------------------------
+
+\begin{document}
+
+\title{\textbf{Systemy mikroprocesorowe}
+\par
+
+%
+\begin{center}
+%\textsc{Budowanie lokalnej mapy otoczenia – skaner z czujnikiem podczerwieni}
+\textsc{\Large Raport -- UART}
+\par\end{center}
+}
+\author
+{
+\text{Antoni Kątowski 159437}\\
+\textbf{Politechnika Poznańska}\\
+%\text{prow. Adrian Wójcik}
+\date{24.10.2025}
+} 
+
+\maketitle
+
+\SetBgAngle{0}
+\SetBgScale{2}
+\SetBgOpacity{1}
+\SetBgContents{%
+\scalefont{0.1}
+}
+\textbf{\textsc{\Large{ZADANIE 5}}}
+\section{\textsc{Wprowadzenie}}
+Zadanie miało na celu zaimplementowanie funkcjonalnego sterowania diodami komendami o większej liczbie znaków. Komunikacja pomiędzy użytkownikiem oraz mikrokontrolerem \\ na płytce NUCLEO-F746ZG (bib: \cite{nucleo}) odbywa się za pomocą portu szeregowego (UART). Ciąg znaków wysyłany z terminala przez użytkownika programu ma być zapisywany w tablicy, a samo odebranie wiadomości ma się odbywać za pomocą przerwań. Wywołanie komendy załącza albo wyłącza diodę, w zależności od jej aktualnego stanu.
+\section{\textsc{Implementacja}}
+\subsection{Komendy}
+Do wykonania zadania użyto komendy w formacie $"LDx"$, gdzie $"x"$ oznacza index diody. Zatem istnieje założenie, że oodbierany komunikat to ciąg trzech znaków.\\
+\subsection{Zmienne}
+Do tego celu zadeklarowano dwie zmienne globalne - bufor oraz flagę odbioru komunikatu:
+\vskip 0.1cm
+\begin{lstlisting}[style=CStyle,caption={Zadeklarowane zmienne globalne w programie}]
+	_Bool UartReceived;
+	char MessageBuffer[] = "LDx";
+\end{lstlisting}
+\subsection{Funkcje}
+\subsubsection{Funkcja przerwań}
+Odbiór komunikatu miał odbyć się za pomocą przerwań, dlatego przy odbiorze komunikatu UART, flaga zmienia swoją wartość na 1.
+\vskip 0.1cm
+\begin{lstlisting}[style=CStyle,caption={Funkcja przerwań}, label=f_prz]
+	void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
+		if(huart == &huart3){UartReceived = 1;}
+	}
+\end{lstlisting}
+\newpage
+\subsubsection{Funkcje weryfikacji komend}
+Poniższa funkcja weryfikuje składnię oraz zwraca indeks diody na płytce. Najpierw sprawdzamy długość odebranego komunikatu, a następnie sprawdzenie dwóch pierwszych znaków $"LD"$. Jeżeli wszystko do tej pory jest poprawne, funkcja oblicza indeks (odejmujemy zero, zmienić wartość z kodu ASCII). 
+\vskip 0.1cm
+\begin{lstlisting}[style=CStyle,caption={Funkcja weryfikująca odebrany komunikat}, label=f_wer]
+	// verify the syntax and return the sent index -- valid format: LDindex
+	uint8_t SyntaxVerification(char *buffer){
+		if(strlen(buffer) != 3){
+			return 0;
+		}
+		
+		if (buffer[0] == 'L' && buffer[1] == 'D') {
+			uint8_t index = buffer[2] - '0'; //char converted to uint8_t gives the value from ASCII -- that's why "-'0'"
+			if(index <= 3 && index >= 0){ //verify the value (we use LD1, LD2, LD3)
+				return index;
+			}
+		}
+		
+		return 0;}
+\end{lstlisting}
+\vskip 0.5cm
+Kolejna funkcja steruje diodami w zależności od parametru, którym jest podany indeks diody.
+\vskip 0.1cm
+\begin{lstlisting}[style=CStyle,caption={Funkcja sterująca diodami}, label=f_led]
+	// handle the action with the chosen LED
+	void LEDHandling(uint8_t index){
+		switch(index){
+			case 1:
+				HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
+				break;
+			case 2:
+				HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
+				break;
+			case 3:
+				HAL_GPIO_TogglePin(LD3_GPIO_Port, LD3_Pin);
+				break;
+			default:
+				break;
+		}}
+\end{lstlisting}
+\subsection{Główny program}
+\subsubsection{Inicjalizacja}
+Przed wykonaniem pierwszej iteracji pętli głównej zaimplementowano gotowość do odbioru ramki.
+\vskip 0.1cm
+\begin{lstlisting}[style=CStyle,caption={Odbiór komunikatu z wykorzystaniem przerwania}]
+	HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 3);
+\end{lstlisting}
+\newpage
+\subsubsection{Pętla główna}
+W pętli głównej programu zawarto warunek dla flagi odbioru komunikatu za pomocą funkcji przerwania (lis: [\ref{f_prz}]). Dalsza logika dotyczy sterowania diodami na podstawie zwróconego indeksu za pomocą poprzednio wspomnianych funkcji (lis: [\ref{f_wer}], lis: [\ref{f_led}]). Po zakończeniu tych kroków zainicjalizowano z powrotem gotowość na odbiór wiadomości.
+\vskip 0.1cm
+\begin{lstlisting}[style=CStyle,caption={Pętla główna programu mikrokontrolera}]
+	while (1)
+	{
+		if(UartReceived){
+			UartReceived = 0;
+			
+			uint8_t LEDindex = SyntaxVerification(MessageBuffer);
+			if(LEDindex){
+				LEDHandling(LEDindex);
+			}
+			HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 3);
+		}
+		
+		/* USER CODE END WHILE */
+		
+		/* USER CODE BEGIN 3 */
+		HAL_Delay(99);
+	}
+\end{lstlisting}
+\section{Wysyłany komunikat}
+Wysłanie komunikatu odbyło się za pomocą komputerowego terminala (bib: \cite{terminal}). Parametry zostały ustawione, tak jak ma zadeklarowany mikrokontroler w ustawieniach portu UART, oraz w jakim porcie COM komuter zlokalizował płytkę.\\
+\begin{itemize}[]
+	\item 
+	COM Port: 3
+	\item 
+	Baud rate: 115200
+	\item
+	Data bits: 8
+	\item 
+	Parity: None
+	\item
+	Stop bits: 1
+\end{itemize}
+\vskip 0.5cm
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[scale=0.35]{terminal2.png}
+	\caption{\footnotesize{Widok z użytego terminala Bray Terminal}}
+\end{figure}
+\newpage
+\begin{thebibliography}{9}
+	\bibitem{nucleo}
+	\href{https://www.st.com/content/ccc/resource/technical/document/user_manual/group0/26/49/90/2e/33/0d/4a/da/DM00244518/files/DM00244518.pdf/jcr:content/translations/en.DM00244518.pdf}
+	{NUCLEO-F746ZG}
+	\bibitem{terminal}
+	\href{https://sites.google.com/site/terminalbpp}{Bray Terminal}
+\end{thebibliography}
+
+
+\end{document}
+

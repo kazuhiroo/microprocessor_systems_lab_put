@@ -57,9 +57,11 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define CUSTOM_GPIO_Pin GPIO_PIN_2
-#define CUSTOM_GPIO_GPIO_Port GPIOE
-#define CUSTOM_GPIO_EXTI_IRQn EXTI2_IRQn
+#define GPIO_PE2_Pin GPIO_PIN_2
+#define GPIO_PE2_GPIO_Port GPIOE
+#define GPIO_PE2_EXTI_IRQn EXTI2_IRQn
+#define GPIO_PE3_Pin GPIO_PIN_3
+#define GPIO_PE3_GPIO_Port GPIOE
 #define USER_Btn_Pin GPIO_PIN_13
 #define USER_Btn_GPIO_Port GPIOC
 #define USER_Btn_EXTI_IRQn EXTI15_10_IRQn
