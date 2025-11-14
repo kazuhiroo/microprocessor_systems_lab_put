@@ -46,9 +46,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-_Bool UART_Received;
-char MessageBuffer[] = "0000";
-
+int16_t position = 0;
+int16_t prev_position = 0;
+char UART_Message[10];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -59,40 +59,6 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
-	if(huart == &huart3){
-		UART_Received = 1;
-		HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 4);
-	}
-}
-
-void SyntaxVerification(char* buffer){
-
-	char LED_Colour = buffer[0];
-	char ValueString[] = "000";
-
-	for(int i =0; i<3; i++){
-		ValueString[i] = buffer[i+1];
-	}
-
-	uint8_t ValueInt = (uint8_t)atoi(ValueString); //convert the string into an int
-
-	switch(LED_Colour){
-		case 'R': // red colour has been chosen
-			__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, ValueInt*10); //times 10 (uart receives percent of duty cycle 100% - 1000, 050% - 500, etc.)
-			break;
-		case 'G': // green colour has been chosen
-				__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, ValueInt*10);
-				break;
-		case 'B': // blue colour has been chosen
-				__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, ValueInt*10);
-				break;
-		default:
-			break;
-		}
-}
-
 
 /* USER CODE END 0 */
 
@@ -128,40 +94,29 @@ int main(void)
   MX_I2C1_Init();
   MX_USART3_UART_Init();
   MX_TIM1_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-
-  // start PWM timers
-  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
-
-  //set initial duty
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 0); //r
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 0); //g
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, 0); //b
-
-  // init uart receiving
-  HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 4); //uart
-
+  HAL_TIM_Encoder_Start(&htim1, TIM_CHANNEL_ALL); // init timer in encoder mode
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  if(UART_Received){
-		  UART_Received = 0;
+	  position = __HAL_TIM_GET_COUNTER(&htim1); // read counter from the encoder
 
-		  SyntaxVerification(MessageBuffer);
+	  if(prev_position != position){ //check if position has changed
+		  int len = sprintf(UART_Message, "%d\r\n", position); //convert number to string
+		  HAL_UART_Transmit(&huart3, (uint8_t*)UART_Message, len, HAL_MAX_DELAY); //send through UART
 	  }
 
-
+	  HAL_Delay(100);
+  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
-}
 
 /**
   * @brief System Clock Configuration
