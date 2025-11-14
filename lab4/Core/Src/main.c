@@ -25,7 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,6 +46,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+_Bool UART_Received;
+char MessageBuffer[] = "0000";
 
 /* USER CODE END PV */
 
@@ -57,6 +59,40 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
+	if(huart == &huart3){
+		UART_Received = 1;
+		HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 4);
+	}
+}
+
+void SyntaxVerification(char* buffer){
+
+	char LED_Colour = buffer[0];
+	char ValueString[] = "000";
+
+	for(int i =0; i<3; i++){
+		ValueString[i] = buffer[i+1];
+	}
+
+	uint8_t ValueInt = (uint8_t)atoi(ValueString); //convert the string into an int
+
+	switch(LED_Colour){
+		case 'R': // red colour has been chosen
+			__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, ValueInt*10); //times 10 (uart receives percent of duty cycle 100% - 1000, 050% - 500, etc.)
+			break;
+		case 'G': // green colour has been chosen
+				__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, ValueInt*10);
+				break;
+		case 'B': // blue colour has been chosen
+				__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, ValueInt*10);
+				break;
+		default:
+			break;
+		}
+}
+
 
 /* USER CODE END 0 */
 
@@ -91,21 +127,35 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_USART3_UART_Init();
-  MX_TIM3_Init();
+  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
+
+  // start PWM timers
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
 
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 200); //r
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 500); //g
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, 700); //b
+  //set initial duty
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 0); //r
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 0); //g
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, 0); //b
+
+  // init uart receiving
+  HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 4); //uart
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  if(UART_Received){
+		  UART_Received = 0;
+
+		  SyntaxVerification(MessageBuffer);
+	  }
+
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
