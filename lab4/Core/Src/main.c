@@ -97,17 +97,20 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Encoder_Start(&htim1, TIM_CHANNEL_ALL); // init timer in encoder mode
+//  __HAL_TIM_SET_COUNTER(&htim1, 0); // reset encoder
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  position = __HAL_TIM_GET_COUNTER(&htim1); // read counter from the encoder
+	  position = __HAL_TIM_GET_COUNTER(&htim1)/4; // read counter from the encoder
 
 	  if(prev_position != position){ //check if position has changed
 		  int len = sprintf(UART_Message, "%d\r\n", position); //convert number to string
 		  HAL_UART_Transmit(&huart3, (uint8_t*)UART_Message, len, HAL_MAX_DELAY); //send through UART
+
+		  prev_position = position;
 	  }
 
 	  HAL_Delay(100);
@@ -115,8 +118,9 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-  }
+
   /* USER CODE END 3 */
+}
 
 /**
   * @brief System Clock Configuration
