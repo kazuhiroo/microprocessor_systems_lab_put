@@ -26,7 +26,7 @@ typedef struct{
 } MainStruct;
 
 // 2
-MainStruct NewStruct{4, array, function};
+MainStruct NewStruct = {4, array, function};
 // 3
 MainStruct *mdl = &NewStruct;
 /* USER CODE End */
