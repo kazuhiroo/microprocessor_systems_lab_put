@@ -1,0 +1,2 @@
+../Core/Src/sensor.c:10:6:InitSensor	32	static
+../Core/Src/sensor.c:23:7:ReadValue	40	static
