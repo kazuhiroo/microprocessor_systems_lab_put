@@ -28,7 +28,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdio.h>
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -38,10 +39,6 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define TASK 1
-
-
-
 #define ADC_REF 3.3
 #define ADC_RESOLUTION 4095.0f
 /* USER CODE END PD */
@@ -54,7 +51,16 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+// adc buffers
 float InputVoltage = 0;
+
+// ISR
+_Bool BtnClicked = 0;
+
+// uart buffers
+char UartMessage[40];
+
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -67,6 +73,34 @@ void SystemClock_Config(void);
 /* USER CODE BEGIN 0 */
 
 
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
+	if(GPIO_Pin == USER_Btn_Pin){
+	        BtnClicked = 1;
+	}
+}
+
+void DiodeSteering(float voltage){
+	if(voltage >= 1.0 && voltage <= 2.0){
+		HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 1);
+		HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 0);
+		HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 0);
+	}
+	else if(voltage > 2.0 && voltage <= 3.0){
+		HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 1);
+		HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 1);
+		HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 0);
+	}
+	else if(voltage > 3.0){
+		HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 1);
+		HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 1);
+		HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 1);
+	}
+	else {
+	    HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 0);
+	    HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 0);
+	    HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, 0);
+	}
+}
 
 
 /* USER CODE END 0 */
@@ -114,11 +148,21 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  HAL_ADC_Start(&hadc1);
-	  if(HAL_ADC_PollForConversion(&hadc1, 1) == HAL_OK){
-		  float RawValue = HAL_ADC_GetValue(&hadc1);
-		  InputVoltage = ADC_REF*RawValue/ADC_RESOLUTION;
+	  if(BtnClicked){
+		  BtnClicked = 0; // reset button state
+
+		  HAL_ADC_Start(&hadc1);
+		  if(HAL_ADC_PollForConversion(&hadc1, 1) == HAL_OK){ // check if the conversion is ok
+		  		  uint32_t RawValue = HAL_ADC_GetValue(&hadc1); // get value from adc
+		  		  InputVoltage = ADC_REF*RawValue/ADC_RESOLUTION;
+		  		  DiodeSteering(InputVoltage);
+
+		  		  sprintf(UartMessage, "U = %.2f V\r\n", InputVoltage);
+		  		  // send through uart
+		  		  HAL_UART_Transmit(&huart3, (uint8_t*)UartMessage, strlen(UartMessage), 100);
+		  }
 	  }
+
 	  HAL_Delay(9);
     /* USER CODE END WHILE */
 
