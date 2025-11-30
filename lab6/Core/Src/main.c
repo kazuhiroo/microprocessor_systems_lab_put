@@ -39,6 +39,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define TASK 4
 #define ADC_REF 3.3
 #define ADC_RESOLUTION 4095.0f
 /* USER CODE END PD */
@@ -53,13 +54,14 @@
 /* USER CODE BEGIN PV */
 // adc buffers
 float InputVoltage = 0;
+float InputVoltage_CH0 = 0;
+float InputVoltage_CH1 = 0;
 
 // ISR
 _Bool BtnClicked = 0;
 
 // uart buffers
 char UartMessage[40];
-
 
 /* USER CODE END PV */
 
@@ -71,6 +73,26 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc){
+    if(hadc == &hadc1)
+    {
+    	static _Bool CurrentChannel = 0;
+
+
+        if(CurrentChannel == 0){
+        	uint32_t RawVoltage = HAL_ADC_GetValue(&hadc1);
+        	InputVoltage_CH0 = (ADC_REF * 1000.0f * RawVoltage / ADC_RESOLUTION);
+        }
+        else if(CurrentChannel == 1){
+        	uint32_t RawVoltage = HAL_ADC_GetValue(&hadc1);
+        	InputVoltage_CH1 = (ADC_REF * 1000.0f * RawVoltage / ADC_RESOLUTION);
+        }
+
+        CurrentChannel ^= 1;
+//        HAL_ADC_Start_IT(&hadc1);
+    }
+}
 
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
@@ -141,20 +163,23 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
-
+#if TASK == 4
+  HAL_ADC_Start_IT(&hadc1);
+#endif
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	#if TASK == 1
 	  if(BtnClicked){
 		  BtnClicked = 0; // reset button state
 
 		  HAL_ADC_Start(&hadc1);
 		  if(HAL_ADC_PollForConversion(&hadc1, 1) == HAL_OK){ // check if the conversion is ok
 		  		  uint32_t RawValue = HAL_ADC_GetValue(&hadc1); // get value from adc
-		  		  InputVoltage = ADC_REF*RawValue/ADC_RESOLUTION;
+		  		  InputVoltage = ADC_REF*1000.0f*RawValue/ADC_RESOLUTION;
 		  		  DiodeSteering(InputVoltage);
 
 		  		  sprintf(UartMessage, "U = %.2f V\r\n", InputVoltage);
@@ -162,8 +187,13 @@ int main(void)
 		  		  HAL_UART_Transmit(&huart3, (uint8_t*)UartMessage, strlen(UartMessage), 100);
 		  }
 	  }
-
 	  HAL_Delay(9);
+	#endif
+
+	#if TASK == 4
+	  HAL_ADC_Start_IT(&hadc1);
+	  HAL_Delay(9);
+	#endif
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
