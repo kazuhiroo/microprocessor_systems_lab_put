@@ -102,6 +102,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 }
 
 void DiodeSteering(float voltage){
+	voltage = voltage/1000.0;
 	if(voltage >= 1.0 && voltage <= 2.0){
 		HAL_GPIO_WritePin(LD1_GPIO_Port, LD1_Pin, 1);
 		HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, 0);
@@ -180,13 +181,13 @@ int main(void)
 		  if(HAL_ADC_PollForConversion(&hadc1, 1) == HAL_OK){ // check if the conversion is ok
 		  		  uint32_t RawValue = HAL_ADC_GetValue(&hadc1); // get value from adc
 		  		  InputVoltage = ADC_REF*1000.0f*RawValue/ADC_RESOLUTION;
-		  		  DiodeSteering(InputVoltage);
 
 		  		  sprintf(UartMessage, "U = %.2f V\r\n", InputVoltage);
 		  		  // send through uart
 		  		  HAL_UART_Transmit(&huart3, (uint8_t*)UartMessage, strlen(UartMessage), 100);
 		  }
 	  }
+	  DiodeSteering(InputVoltage);
 	  HAL_Delay(9);
 	#endif
 
