@@ -30,6 +30,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <math.h>
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -57,6 +58,11 @@
 int voltage_output;
 int A = 2000/2;
 uint32_t time_ms = 0;
+
+//uart
+_Bool UART_Received;
+char MessageBuffer[] = "0000";
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -95,6 +101,14 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
         GenerateSineWave(A);
     }
 }
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
+		if(huart == &huart3){
+			UART_Received = 1;
+			HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 4);
+ }
+}
+
 
 
 /* USER CODE END 0 */
@@ -141,12 +155,20 @@ int main(void)
   HAL_DAC_Start(&hdac, DAC_CHANNEL_1);
   HAL_TIM_Base_Start(&htim1);
   HAL_TIM_Base_Start_IT(&htim3);
+
+  HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 4);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  if(UART_Received){
+		 UART_Received = 0;
+
+		 uint8_t value_received = (uint8_t)atoi(MessageBuffer);
+		 A = value_received/2;
+	  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
