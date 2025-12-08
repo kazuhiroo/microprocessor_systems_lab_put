@@ -29,7 +29,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <math.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -41,6 +41,9 @@
 /* USER CODE BEGIN PD */
 #define VREF 3.3
 #define RES 4095
+
+#define SAMPLE_TIME 1
+#define SINE_PERIOD 500
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -52,6 +55,8 @@
 
 /* USER CODE BEGIN PV */
 int voltage_output;
+int A = 2000/2;
+uint32_t time_ms = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -70,6 +75,28 @@ void DAC_SetVoltage(float input){ //milivolts
 
 	HAL_DAC_SetValue(&hdac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, digital_value);
 }
+
+
+void GenerateSineWave(int A){
+	if(A > 3300/2){ A = 3300/2; }
+	time_ms += 1;
+
+	float sine_value = A*sin(2*M_PI*time_ms/SINE_PERIOD) + A;
+	int digital_value = (int)(sine_value*RES/(VREF*1000));
+
+	HAL_DAC_SetValue(&hdac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, digital_value);
+
+	if(time_ms >= SINE_PERIOD){time_ms = 0;}
+}
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if(htim == &htim3){
+        GenerateSineWave(A);
+    }
+}
+
+
 /* USER CODE END 0 */
 
 /**
@@ -108,8 +135,12 @@ int main(void)
   MX_USB_OTG_FS_PCD_Init();
   MX_DAC_Init();
   MX_TIM6_Init();
+  MX_TIM1_Init();
+  MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
   HAL_DAC_Start(&hdac, DAC_CHANNEL_1);
+  HAL_TIM_Base_Start(&htim1);
+  HAL_TIM_Base_Start_IT(&htim3);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -117,8 +148,6 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-	  voltage_output = 1000;
-	  DAC_SetVoltage(voltage_output);
 
     /* USER CODE BEGIN 3 */
   }

@@ -1,4 +1,6 @@
-../Core/Src/main.c:65:6:DAC_SetVoltage	2
-../Core/Src/main.c:79:5:main	1
-../Core/Src/main.c:132:6:SystemClock_Config	3
-../Core/Src/main.c:185:6:Error_Handler	1
+../Core/Src/main.c:70:6:DAC_SetVoltage	2
+../Core/Src/main.c:80:6:GenerateSineWave	3
+../Core/Src/main.c:92:6:HAL_TIM_PeriodElapsedCallback	2
+../Core/Src/main.c:106:5:main	1
+../Core/Src/main.c:161:6:SystemClock_Config	3
+../Core/Src/main.c:214:6:Error_Handler	1
