@@ -28,11 +28,15 @@
 /* USER CODE BEGIN Includes */
 #include "arm_math.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
 #define N 4
+#define N_samples 1000
+#define N_fir 9
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -55,7 +59,6 @@ float32_t A_data[N*N] = {
     4.0f,  2.0f,  1.0f,  3.0f
 };
 
-/* Wektor kolumnowy 4x1 */
 float32_t x_data[N] = {
     1.0f,
     2.0f,
@@ -63,14 +66,16 @@ float32_t x_data[N] = {
     4.0f
 };
 
-
 float32_t y_ref[N];
 float32_t y_cmsis[N];
 
-
 char UART_Message[] = {};
 
+float32_t samples[N_samples];
+float32_t fir_coeff[N_fir+1];
 
+float32_t y_ref_fir[N];
+float32_t y_cmsis_fir[N];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -93,7 +98,6 @@ void reference_mul(void){
 	           y_ref[0], y_ref[1], y_ref[2], y_ref[3]);
 }
 
-
 void cmsis_mul(void){
 	arm_matrix_instance_f32 A;
 	arm_mat_init_f32(&A, N, N, A_data);
@@ -107,7 +111,6 @@ void cmsis_mul(void){
 	arm_mat_mult_f32(&A, &x, &y);
 }
 
-
 float32_t RMSE(const float32_t* y , const float32_t* yref , const uint32_t len){
 	float32_t err [len];
 	arm_sub_f32(yref, y, err, len);
@@ -116,11 +119,58 @@ float32_t RMSE(const float32_t* y , const float32_t* yref , const uint32_t len){
 	return rmse;
 }
 
-
 void uart_print_float(float32_t f){
     char buf[32];
     snprintf(buf, sizeof(buf), "%.6f\r\n", f);
     HAL_UART_Transmit(&huart3, (uint8_t*)buf, strlen(buf), HAL_MAX_DELAY);
+}
+
+void generate_samples(int max){
+	for(int i = 0; i < N_samples; i++){
+		samples[i] = ((float)rand() / (float)RAND_MAX) * 2.0f * max - max; // zakres [-max, max]
+	}
+}
+
+void generate_coeff(void){
+	for(int i = 0; i <= N_fir; i++){
+		fir_coeff[i] = 1.0f / (N_fir + 1);  // średniowy filtr FIR, float
+	}
+}
+
+void reference_fir(void){
+	for(int n = 0; n < N_samples; n++){
+	    y_ref_fir[n] = 0.0f;
+	    for(int k = 0; k <= N_fir; k++){
+	        if(n - k >= 0)
+	            y_ref_fir[n] += fir_coeff[k] * samples[n - k];
+	    }
+	}
+}
+
+void cmsis_fir(void){
+	arm_fir_instance_f32 S;
+	float32_t fir_state[N_samples + N_fir]; // stan filtra
+
+	arm_fir_init_f32(&S, N_fir + 1, fir_coeff, fir_state, N_samples);
+	arm_fir_f32(&S, samples, y_cmsis_fir, N_samples);
+}
+
+void output2csv(char* name, float32_t* y, int len){
+    char filename[64];
+    snprintf(filename, sizeof(filename), "%s.csv", name);  // np. reference_fir.csv
+
+    FILE *f = fopen(filename, "w");
+    if(f == NULL){
+        printf("Nie można otworzyć pliku %s do zapisu!\r\n", filename);
+        return;
+    }
+
+    for(int i = 0; i < len; i++){
+        fprintf(f, "%.6f\n", y[i]);  // tylko wartość, jedna na linię
+    }
+
+    fclose(f);
+    printf("Zapisano do %s\r\n", filename);
 }
 
 /* USER CODE END 0 */
@@ -159,13 +209,26 @@ int main(void)
   MX_USART3_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
-  reference_mul();
-  cmsis_mul();
+//  reference_mul();
+//  cmsis_mul();
 
-  float32_t error = RMSE(y_cmsis, y_ref, N);
-  printf("RMSE = %.6f\r\n", error);
+//  float32_t error = RMSE(y_cmsis, y_ref, N);
+//  printf("RMSE = %.6f\r\n", error);
+//
+//  uart_print_float(error);
 
-  uart_print_float(error);
+
+  srand(12345);
+  generate_samples(5);
+  generate_coeff();
+
+  reference_fir();
+  cmsis_fir();
+
+  output2csv("reference_fir", y_ref_fir, N_samples);
+  output2csv("cmsis_fir", y_cmsis_fir, N_samples);
+
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
