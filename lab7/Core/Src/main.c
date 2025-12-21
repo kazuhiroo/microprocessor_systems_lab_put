@@ -106,7 +106,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
 		if(huart == &huart3){
 			UART_Received = 1;
 			HAL_UART_Receive_IT(&huart3, (uint8_t*)MessageBuffer, 4);
- }
+			}
 }
 
 

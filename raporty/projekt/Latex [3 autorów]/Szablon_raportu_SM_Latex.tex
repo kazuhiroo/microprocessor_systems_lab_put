@@ -1,0 +1,159 @@
+%%
+%  ******************************************************************************
+%  * #file    Szablon_raportu_SM_Latex.tex
+%  * #author  Adrian Wójcik   adrian.wojcik(at)put.poznan.pl
+%  *          
+%  * #version 2.0
+%  * #date    09 Mar 2021
+%  * #brief   Szablon raportu laboratoryjnego : Systemy mikroprocesorowe
+%  *
+%  ******************************************************************************
+%% 
+\documentclass[11pt, a4paper]{article}
+ 
+\usepackage[pl]{Szablon_raportu_SM_Latex} % [pl] or [en]
+
+%%% Laboratory info %%%
+\university{Politechnika Poznańska}
+\faculty{Wydział Automatyki, Robotyki i Elektrotechniki}
+\institute{Instytut Robotyki i Inteligencji Maszynowej}
+\department{Zakład Sterowania i Elektroniki Przemysłowej}
+\lab{Systemy mikroprocesorowe}
+\instructor{mgr inż. Adrian Wójcik}
+\instructoremail{Adrian.Wojcik@put.poznan.pl}
+\comment{Raport laboratoryjny}
+
+%%% Report info %%%%
+
+% Laboratory exercise:
+\maintitle{ Układ sterowania}
+\shorttitle{Układ sterowania}
+
+% #1 author info
+\firstauthor{  Antoni Kątowski, 159437 }
+\firstauthoremail{  antoni.katowski@student.put.poznan.pl }
+
+% #2 author info (leave blank if only one author)
+\secondauthor{  Oskar Jóźwik, 159456 }
+\secondauthoremail{  oskar.jozwik@student.put.poznan.pl }
+
+% #3 author info (leave blank if only two authors)
+\thirdauthor{  Ilya Kolas, 159439 }
+\thirdauthoremail{  ilya.kolas@student.put.poznan.pl }
+
+% Report submittion 
+\date{ 22-12-2025} 
+
+% \addbibresource{Szablon_raportu_SM_Latex.bib}
+
+%%
+%%
+
+\begin{document}
+
+%% First page %%
+\mainpage
+\newpage
+
+%% Table of contents
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+
+\section*{Wstęp} \addcontentsline{toc}{section}{Wstęp}
+Jako wykonywane zadanie zaliczeniowe układu sterowania wybrano układ regulacji prędkości obrotowej
+małego silnika DC. Układ ma za zadanie ustalenie zadanej przez użytkownika prędkości obrotowej
+maszyny prądu stałego i utrzymanie jej przez czas nieokreślony. Sterowanie ma się odbywać z zaimplementowanym
+cyfrowo regulatorem PID.
+\section{Schemat blokowy}
+Poniżej na rysunku \ref{fig:blocks} pokazano schemat blokowy układu sterowania.
+\vskip 0.2cm
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale = 0.4]{fig/schematblok.png}
+    \caption{Schemat blokowy układu sterowania}
+    \label{fig:blocks}
+\end{figure}
+gdzie \textbf{$y_r$} to sygnał referencyjny (prędkość zadana), \textbf{$y$} to sygnał wyjściowy, a \textbf{$e$} to sygnał uchybu.
+
+\section{Schematy elektroniczne}
+Poniżej na rysunku \ref{fig:schematics} pokazano schematy elektroniczne układu sterowania.
+\vskip 0.2cm
+\begin{figure}[!ht]
+    \centering
+    % Pierwsza subfigura
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/schemat1.png}
+    \end{subfigure}
+    \hfill
+    % Druga subfigura
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/schemat2.png}
+    \end{subfigure}
+    \caption{Schematy elektroniczne układu sterowania}
+    \label{fig:schematics}
+\end{figure}
+
+\section{Opis działania}
+Aby układ zadziałał użytkownik musi podać prez jeden z zaimplementowanych interfejsów 
+wartość prędkości. Na podstawie sygnału referencyjnego układ dobierze odpowiednią wartość wypełnienia sygnału PWM.\vskip 0.2cm
+Informacja zwrotna o prędkości silnika będzie zczytywana przez enkoder optyczny, który generuje impulsy na bazie dysku
+zamontowanego na wale silnika. Dzięki odpowiedniej funkcji timera na STM32 będzie można 
+z okresu sygnału enkodera obliczyć prędkość wyjściową. Sprzężenie zwrotne będzie odpowiednio wysterowywało regulatorem PID, co pozwoli 
+na osiągnięcie zadanej wartości. \vskip 0.2cm
+Dzielnik napięcia przy sygnale OUT czujnika szczelinowego służy obniżenia napięcia z 5V na około 3.3V.
+
+\section{Zasoby projektu}
+Do zbudowania układu sterowania zaplanowano wykorzystanie następujących komponentów:
+\vskip 0.5cm
+\begin{itemize}
+  \item Rezystory o rezystancjach $1.2,\ 47,\ 4.7 \left[k\Omega\right]$
+  \item Tranzystor MOSFET AO3400A \cite{2}
+  \item Dioda Schottky'ego SS14 \cite{3}
+  \item Czujnik szczelinowy 10mm z komparatorem LM393, enkoder optyczny \cite{4}
+  \item Dysk do enkoderów optycznych \cite{5}
+  \item Silnik DC 1:48 3-6V z podwójnym wałem 200RPM \cite{6}
+  \item NUCLEO-F746ZG \cite{1}
+\end{itemize}
+\vskip 0.3cm
+Należy jednak zaznaczyć, że wartości nominalne użytych komponentów elektronicznych lub wybrane modele mogą się zmienić z uwagi na 
+dobranie poprawniejszych parametrów dla układu w przypadku nieoptymalnego albo niepoprawnego działania. 
+
+% \nocite{*} 
+% \printbibliography[heading=bibintoc]
+
+\newpage
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{1}
+\textbf{STMicroelectronics NUCLEO-F746ZG datasheet [online],}
+\url{https://www.st.com/content/ccc/resource/technical/document/user_manual/group0/26/49/90/2e/33/0d/4a/da/DM00244518/files/DM00244518.pdf/jcr:content/translations/en.DM00244518.pdf}
+
+\bibitem{2} 
+\textbf{Tranzystor MOSFET AO3400A datasheet [online], }
+\url{https://www.alldatasheet.com/datasheet-pdf/pdf/482343/AOSMD/AO3400A.html?gad_source=1&gad_campaignid=18595300761&gclid=Cj0KCQiA0p7KBhCkARIsAE6Xlak8_QxQTNZz_hTsO71xd14WfyxrWPqZXhN5sjlvtaJjK28lv6jtVMEaAkCaEALw_wcB}
+
+\bibitem{3} 
+\textbf{Dioda Schottky'ego SS14 datasheet [online], }
+\url{https://www.alldatasheet.com/view.jsp?Searchword=Ss14%20pdf&gad_source=1&gad_campaignid=18629109275&gclid=Cj0KCQiA0p7KBhCkARIsAE6Xlald0_a0Pmb9WoQ4Iud_rcGyFnRExuwcrH3zjDvrVg-78BeNaE26yzUaAr1iEALw_wcB}
+
+\bibitem{4} 
+\textbf{Czujnik szczelinowy 10mm z komparatorem LM393 [online],} 
+\url{https://botland.com.pl/czujniki-odbiciowe/7562-czujnik-szczelinowy-10mm-z-komparatorem-lm393-5904422335977.html}
+
+\bibitem{5} 
+\textbf{Dysk do enkoderów optycznych [online],} 
+\url{https://botland.com.pl/enkodery/12457-dysk-do-enkoderow-optycznych-25mm-5904422341046.html}
+
+\bibitem{6} 
+\textbf{Silnik DC 1:48 3-6V z podwójnym wałem 200RPM [online],} 
+\url{https://botland.com.pl/silniki-dc-katowe-z-przekladnia/16016-silnik-dc-148-3-6v-z-podwojnym-walem-200rpm-5904422344078.html}
+
+\end{thebibliography}
+
+
+
+
+\end{document}
