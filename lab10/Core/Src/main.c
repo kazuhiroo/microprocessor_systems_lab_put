@@ -170,7 +170,6 @@ void output2csv(char* name, float32_t* y, int len){
     }
 
     fclose(f);
-    printf("Zapisano do %s\r\n", filename);
 }
 
 /* USER CODE END 0 */
@@ -228,6 +227,8 @@ int main(void)
   output2csv("reference_fir", y_ref_fir, N_samples);
   output2csv("cmsis_fir", y_cmsis_fir, N_samples);
 
+  float32_t error = RMSE(y_cmsis_fir, y_ref_fir, N_samples);
+  uart_print_float(error);
 
   /* USER CODE END 2 */
 
